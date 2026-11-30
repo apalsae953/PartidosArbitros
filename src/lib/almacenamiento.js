@@ -7,15 +7,22 @@ function esTextoValido(valor) {
   return typeof valor === 'string' && valor.length > 0 && valor.length <= MAX_LONGITUD_TEXTO;
 }
 
-// Campos opcionales: solo los tienen los partidos importados desde un PDF de designación
+const textoCon = (patron) => (valor) => esTextoValido(valor) && (!patron || patron.test(valor));
+
+// Campos opcionales y cómo se valida cada uno. Hora y campo se pueden poner a mano;
+// el resto solo lo tienen los partidos importados desde un PDF de designación.
 export const CAMPOS_OPCIONALES = {
-  hora: /^\d{2}:\d{2}$/,
-  campo: null,
-  designacion: /^\d{1,20}$/,
+  hora: textoCon(/^\d{2}:\d{2}$/),
+  campo: textoCon(null),
+  designacion: textoCon(/^\d{1,20}$/),
+  // Kilometraje que indica la designación (incluido en el importe salvo que se haya quitado)
+  kilometrajeCentimos: (valor) => Number.isInteger(valor) && valor > 0 && valor <= 10000000,
+  // Marca los partidos seguidos en el mismo campo a los que se les ha quitado el kilometraje
+  sinKilometraje: (valor) => valor === true,
 };
 
-function esOpcionalValido(valor, patron) {
-  return valor === undefined || (esTextoValido(valor) && (!patron || patron.test(valor)));
+function esOpcionalValido(valor, validar) {
+  return valor === undefined || validar(valor);
 }
 
 export function esPartidoValido(partido) {
@@ -29,7 +36,7 @@ export function esPartidoValido(partido) {
       Number.isInteger(partido.importeCentimos) &&
       partido.importeCentimos >= 0 &&
       Object.values(ESTADOS).includes(partido.estado) &&
-      Object.entries(CAMPOS_OPCIONALES).every(([campo, patron]) => esOpcionalValido(partido[campo], patron))
+      Object.entries(CAMPOS_OPCIONALES).every(([campo, validar]) => esOpcionalValido(partido[campo], validar))
   );
 }
 

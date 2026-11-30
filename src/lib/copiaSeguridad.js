@@ -90,7 +90,7 @@ export function leerCopia(texto) {
       categoria: partido.categoria,
       importeCentimos: partido.importeCentimos,
       estado: partido.estado,
-      // Hora, campo y nº de designación solo si el partido los tiene
+      // Hora, campo, nº de designación y kilometraje solo si el partido los tiene
       ...Object.fromEntries(Object.keys(CAMPOS_OPCIONALES).filter((c) => partido[c] !== undefined).map((c) => [c, partido[c]])),
     });
   }

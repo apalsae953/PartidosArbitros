@@ -51,6 +51,16 @@ function FilaPartido({ partido, resaltado, onEditar, onAlternarEstado }) {
                 <span className="cifras shrink-0">{partido.hora}</span>
               </>
             )}
+            {partido.sinKilometraje && (
+              <>
+                <span aria-hidden="true" className="text-slate-300">
+                  ·
+                </span>
+                <span className="shrink-0" title="Partido seguido en el mismo campo: sin kilometraje">
+                  Sin km
+                </span>
+              </>
+            )}
             <span aria-hidden="true" className="text-slate-300">
               ·
             </span>

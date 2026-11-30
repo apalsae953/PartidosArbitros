@@ -66,6 +66,28 @@ describe('analizarPdfs', () => {
     ]);
   });
 
+  it('marca los partidos seguidos en el mismo campo para quitarles el kilometraje', async () => {
+    const conHora = (numero, hora, local) =>
+      designacion(numero, '14-11-2026', local, 'C.D. RIVAL').replace('a las 12:00', `a las ${hora}`);
+    const existentes = [
+      { fecha: '2026-11-14', hora: '09:00', campo: 'Campo Municipal', local: 'C.D. YA', visitante: 'C.D. GUARDADO' },
+    ];
+    const resultados = await analizarPdfs(
+      [
+        pdf('tarde.pdf', [conHora('4002', '12:00', 'C.D. DOS')]),
+        pdf('manana.pdf', [conHora('4001', '10:30', 'C.D. UNO')]),
+        pdf('lejos.pdf', [conHora('4003', '18:00', 'C.D. TRES')]),
+      ],
+      existentes,
+      leerFalso
+    );
+    expect(resultados.map((r) => [r.partido.designacion, r.partido.kilometrajeCentimos, r.seguidoDe?.local ?? null])).toEqual([
+      ['4002', 546, 'C.D. UNO'],
+      ['4001', 546, 'C.D. YA'],
+      ['4003', 546, null],
+    ]);
+  });
+
   it('explica por qué no se ha podido leer cada archivo', async () => {
     const protegido = Object.assign(new Error('x'), { name: 'PasswordException' });
     const resultados = await analizarPdfs(

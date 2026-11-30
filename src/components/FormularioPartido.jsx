@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import Icono from './Icono.jsx';
 import { CATEGORIAS, ESTADOS, ETIQUETAS_ESTADO } from '../lib/constantes.js';
-import { centimosATexto, fechaDeHoy, textoACentimos } from '../lib/formato.js';
+import { centimosATexto, fechaDeHoy, formatearCentimos, textoACentimos } from '../lib/formato.js';
 
 // Longitud máxima de los textos, para evitar registros enormes por error
 const MAX_TEXTO = 80;
@@ -75,6 +75,40 @@ export function validarFormulario(valores) {
   return { errores, importeCentimos };
 }
 
+// Interruptor para cobrar o quitar el kilometraje de la designación (en partidos seguidos
+// en el mismo campo, la federación solo paga el del primero)
+function InterruptorKilometraje({ kilometraje, cobrar, seguidoDe, onCambiar }) {
+  return (
+    <div className="rounded-lg px-3 py-2.5 ring-1 ring-inset ring-slate-200">
+      <label className="flex cursor-pointer items-center justify-between gap-3">
+        <span className="min-w-0">
+          <span className="block text-sm font-medium text-slate-700">Cobrar kilometraje</span>
+          <span className="block text-xs text-slate-500">
+            {formatearCentimos(kilometraje)} según la designación{cobrar ? ', incluido en el importe' : ', descontado del importe'}
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={cobrar}
+          onChange={(e) => onCambiar(e.target.checked)}
+          className="peer sr-only"
+        />
+        <span
+          aria-hidden="true"
+          className="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:duration-150 peer-checked:bg-emerald-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500 peer-focus-visible:ring-offset-2"
+        />
+      </label>
+      {seguidoDe && cobrar && (
+        <p className="mt-2 flex items-start gap-1.5 text-xs text-amber-700">
+          <Icono nombre="alerta" className="mt-px h-3.5 w-3.5 shrink-0" />
+          Va seguido del partido de las {seguidoDe.hora} en el mismo campo: normalmente no se paga el kilometraje.
+        </p>
+      )}
+    </div>
+  );
+}
+
 const clasesBoton =
   'inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-semibold transition-[background-color,transform] duration-150 ease-salida focus:outline-none active:scale-[0.97]';
 
@@ -84,11 +118,15 @@ export default function FormularioPartido({
   base,
   categoriasRapidas,
   sugerirImporte,
+  seguidoDe,
   onGuardar,
   onEliminar,
 }) {
   const editando = Boolean(partido);
   const [valores, setValores] = useState(() => valoresIniciales(partido, base));
+  // Solo los partidos importados de un PDF con kilometraje tienen el interruptor
+  const kilometraje = partido?.kilometrajeCentimos || 0;
+  const [cobrarKilometraje, setCobrarKilometraje] = useState(() => !partido?.sinKilometraje);
   const [errores, setErrores] = useState({});
   // Indica si el importe lo ha propuesto la app (y por tanto se puede sustituir al cambiar de categoría)
   const [importeSugerido, setImporteSugerido] = useState(false);
@@ -118,6 +156,14 @@ export default function FormularioPartido({
     actualizar(cambios);
   }
 
+  // Al quitar o devolver el kilometraje se ajusta el importe (si es un número válido)
+  function cambiarKilometraje(cobrar) {
+    setCobrarKilometraje(cobrar);
+    const actual = textoACentimos(valores.importe);
+    if (actual === null) return;
+    actualizar({ importe: centimosATexto(Math.max(0, cobrar ? actual + kilometraje : actual - kilometraje)) });
+  }
+
   function enviar(evento) {
     evento.preventDefault();
     const otro = refOtro.current;
@@ -141,6 +187,8 @@ export default function FormularioPartido({
         categoria: valores.categoria.trim(),
         importeCentimos,
         estado: valores.estado,
+        // false se descarta al guardar (solo se guarda la marca cuando se ha quitado)
+        ...(kilometraje ? { sinKilometraje: !cobrarKilometraje } : {}),
       },
       { otro }
     );
@@ -332,6 +380,15 @@ export default function FormularioPartido({
           </div>
         </fieldset>
       </div>
+
+      {kilometraje > 0 && (
+        <InterruptorKilometraje
+          kilometraje={kilometraje}
+          cobrar={cobrarKilometraje}
+          seguidoDe={seguidoDe}
+          onCambiar={cambiarKilometraje}
+        />
+      )}
 
       {/* Para cancelar están la X de arriba, la tecla Escape y tocar fuera de la ventana */}
       <div className="grid grid-cols-2 gap-2 pt-2">

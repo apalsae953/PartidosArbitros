@@ -86,6 +86,22 @@ describe('validación de los datos', () => {
     await assertSucceeds(setDoc(partidoDe(dbDe('ana'), 'ana'), minimo));
   });
 
+  it('acepta el kilometraje de la designación y la marca de kilometraje quitado', async () => {
+    const db = dbDe('ana');
+    await assertSucceeds(setDoc(partidoDe(db, 'ana'), { ...PARTIDO, kilometrajeCentimos: 546 }));
+    await assertSucceeds(
+      setDoc(partidoDe(db, 'ana'), { ...PARTIDO, importeCentimos: 1486, kilometrajeCentimos: 546, sinKilometraje: true })
+    );
+  });
+
+  it('acepta el kilometraje de la designación y la marca de kilometraje quitado', async () => {
+    const db = dbDe('ana');
+    await assertSucceeds(setDoc(partidoDe(db, 'ana'), { ...PARTIDO, kilometrajeCentimos: 546 }));
+    await assertSucceeds(
+      setDoc(partidoDe(db, 'ana'), { ...PARTIDO, importeCentimos: 1486, kilometrajeCentimos: 546, sinKilometraje: true })
+    );
+  });
+
   it('rechaza partidos incompletos o con campos de más', async () => {
     const db = dbDe('ana');
     for (const campo of ['fecha', 'local', 'visitante', 'categoria', 'importeCentimos', 'estado', 'creadoEn']) {
@@ -107,6 +123,16 @@ describe('validación de los datos', () => {
       { local: '' },
       { local: 'x'.repeat(201) },
       { designacion: 'abc' },
+      { kilometrajeCentimos: 0 },
+      { kilometrajeCentimos: 5.46 },
+      { kilometrajeCentimos: '546' },
+      { sinKilometraje: false },
+      { sinKilometraje: 'si' },
+      { kilometrajeCentimos: 0 },
+      { kilometrajeCentimos: 5.46 },
+      { kilometrajeCentimos: '546' },
+      { sinKilometraje: false },
+      { sinKilometraje: 'si' },
       { creadoEn: 'ayer' },
     ];
     for (const cambio of malos) {

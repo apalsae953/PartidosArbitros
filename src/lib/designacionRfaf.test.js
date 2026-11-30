@@ -66,6 +66,7 @@ describe('interpretarDesignacion', () => {
       importeCentimos: 2032,
       campo: 'Cantoria - CAMPO MUNICIPAL LOS OLIVOS (F-11, F-7)',
       designacion: '2009504',
+      kilometrajeCentimos: 546,
     });
     expect(resultado.desglose).toEqual({ arbitraje: 1486, manutencion: 0, kilometraje: 546, total: 2032 });
     expect(resultado.avisos).toEqual([]);
@@ -145,6 +146,7 @@ describe('interpretarDesignacion', () => {
       importeCentimos: 1150,
       campo: 'Macael - CIUDAD DEPORTIVA DE MACAEL - CAMPO ANEXO - (F-11,F-7)',
       designacion: '2012624',
+      kilometrajeCentimos: 0,
     });
     expect(resultado.desglose).toEqual({ arbitraje: 1150, manutencion: 0, kilometraje: 0, total: 1150 });
     expect(resultado.avisos).toEqual([]);

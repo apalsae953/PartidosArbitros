@@ -19,6 +19,7 @@ export default function DialogoPartido({
   dialogo,
   categoriasRapidas,
   sugerirImporte,
+  seguidoDe,
   onGuardar,
   onEliminar,
   onImportarPdf,
@@ -54,6 +55,7 @@ export default function DialogoPartido({
         base={base}
         categoriasRapidas={categoriasRapidas}
         sugerirImporte={sugerirImporte}
+        seguidoDe={seguidoDe}
         onGuardar={onGuardar}
         onEliminar={onEliminar}
       />

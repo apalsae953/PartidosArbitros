@@ -33,6 +33,7 @@ import { combinarPartidos, exportarJSON } from './lib/copiaSeguridad.js';
 import { detectarPlataforma } from './lib/dispositivo.js';
 import { centimosATexto, generarId, ordenarPorFecha, textoPartidos } from './lib/formato.js';
 import { analizarPdfs, buscarDuplicado, esPdf } from './lib/importarPdf.js';
+import { partidoAnteriorEnCampo } from './lib/kilometraje.js';
 import { leerPaginasPdf } from './lib/leerPdf.js';
 import {
   TODAS_LAS_TEMPORADAS,
@@ -517,6 +518,7 @@ export default function App() {
         dialogo={dialogo}
         categoriasRapidas={categoriasRapidas}
         sugerirImporte={sugerirImporte}
+        seguidoDe={dialogo.partido ? partidoAnteriorEnCampo(dialogo.partido, partidos) : null}
         onGuardar={guardarPartido}
         onEliminar={eliminarPartido}
         onImportarPdf={elegirPdf}

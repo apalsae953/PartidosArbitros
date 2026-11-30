@@ -1,4 +1,5 @@
 import { interpretarDocumento } from './designacionRfaf.js';
+import { partidoAnteriorEnCampo } from './kilometraje.js';
 import { normalizarTexto } from './temporadas.js';
 
 export const MAX_BYTES_PDF = 10 * 1024 * 1024;
@@ -77,5 +78,20 @@ export async function analizarPdfs(archivos, existentes, leer) {
       resultados.push({ ...base, ok: false, motivo: motivoDeError(error) });
     }
   }
+  marcarPartidosSeguidos(resultados, existentes);
   return resultados;
+}
+
+// Marca los partidos nuevos que se pitan justo después de otro en el mismo campo (ya registrado
+// o del mismo lote): la federación no paga su kilometraje y se propone quitarlo
+function marcarPartidosSeguidos(resultados, existentes) {
+  const leidos = resultados.filter((r) => r.ok);
+  const todos = [...existentes, ...leidos.map((r) => r.partido)];
+  for (const resultado of leidos) {
+    if (resultado.duplicado || !resultado.partido.kilometrajeCentimos) continue;
+    const anterior = partidoAnteriorEnCampo(resultado.partido, todos);
+    if (anterior) {
+      resultado.seguidoDe = { hora: anterior.hora, local: anterior.local, visitante: anterior.visitante };
+    }
+  }
 }

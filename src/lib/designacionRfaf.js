@@ -179,6 +179,8 @@ export function interpretarDesignacion(paginas) {
       importeCentimos,
       campo,
       designacion: numero,
+      // Se guarda aparte para poder quitarlo si se pitan varios partidos seguidos en el mismo campo
+      kilometrajeCentimos: desglose.kilometraje || 0,
     },
   };
 }

@@ -16,7 +16,7 @@ service cloud.firestore {
 
     function partidoValido(datos) {
       return datos.keys().hasAll(['fecha', 'local', 'visitante', 'categoria', 'importeCentimos', 'estado', 'creadoEn'])
-        && datos.keys().hasOnly(['fecha', 'hora', 'local', 'visitante', 'categoria', 'importeCentimos', 'estado', 'creadoEn', 'campo', 'designacion'])
+        && datos.keys().hasOnly(['fecha', 'hora', 'local', 'visitante', 'categoria', 'importeCentimos', 'estado', 'creadoEn', 'campo', 'designacion', 'kilometrajeCentimos', 'sinKilometraje'])
         && datos.fecha is string && datos.fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && textoValido(datos.local, 200)
         && textoValido(datos.visitante, 200)
@@ -26,7 +26,9 @@ service cloud.firestore {
         && datos.creadoEn is number
         && (!('hora' in datos) || (datos.hora is string && datos.hora.matches('^[0-9]{2}:[0-9]{2}$')))
         && (!('campo' in datos) || textoValido(datos.campo, 200))
-        && (!('designacion' in datos) || (datos.designacion is string && datos.designacion.matches('^[0-9]{1,20}$')));
+        && (!('designacion' in datos) || (datos.designacion is string && datos.designacion.matches('^[0-9]{1,20}$')))
+        && (!('kilometrajeCentimos' in datos) || (datos.kilometrajeCentimos is int && datos.kilometrajeCentimos > 0 && datos.kilometrajeCentimos <= 10000000))
+        && (!('sinKilometraje' in datos) || datos.sinKilometraje == true);
     }
 
     match /usuarios/{uid}/partidos/{partidoId} {
